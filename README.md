@@ -39,6 +39,12 @@ The built-in voices and compatible imported models generate audio on your device
 
 The reader does not save the passage between sessions. Preferences, named color schemes, pronunciation entries, and optionally imported voices use browser storage when available. Keep the same browser profile, file name, and location. Moving the HTML file, using a private window, or clearing site data can make saved settings unavailable. Export your pronunciation dictionary and keep the original voice files as backups.
 
+## License
+
+The original ANDW TTS code and documentation are licensed under the [MIT License](LICENSE). You may use, modify, distribute and sell this software. Keep the copyright and permission notices with copies or substantial portions.
+
+Third-party libraries, voice models and datasets keep their own terms. See [Credits and reuse](#credits-and-reuse) and **Offline voice credits and licenses** in the reader.
+
 ## Credits and reuse
 
 Open **Offline voice credits and licenses** in the reader for model cards, attributions, and software notices. The reader uses [Piper voices](https://huggingface.co/rhasspy/piper-voices), [ONNX Runtime Web](https://onnxruntime.ai/), [eSpeak NG](https://github.com/espeak-ng/espeak-ng), and [Phonemizer.js](https://github.com/xenova/phonemizer.js). For the imported-voice engine, see the [Read Aloud build](https://github.com/Read-Aloud/piper-browser-extension/tree/12dd379aba8018727019cc12bc9457ee6b7aafe3/web/dist) and [Piper phonemizer source](https://github.com/Read-Aloud/piper-phonemize/tree/36feefa09a6706b622e5ac44342d6ebe4bbf5cc8). The built-in voices use ONNX Runtime Web 1.17.3 and [Phonemizer.js 1.2.1](https://www.npmjs.com/package/phonemizer/v/1.2.1) with an adapted worker export. The voice weights use half precision for large arrays to reduce file size.
@@ -50,5 +56,5 @@ The bundled components have different terms. For example, the [HFC Female model 
 The SHA-256 checksum for this build of `ANDW-TTS.html` is
 
 ```text
-23642676a6d5dfcf6993fb4998dc6446e908223daaead29428d835255269420f
+bfef001c455546dac0126516981110b8f53f5b5f408b4ab5b6eabbd021929349
 ```
