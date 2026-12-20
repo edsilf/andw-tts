@@ -39,6 +39,16 @@ The built-in voices and compatible imported models generate audio on your device
 
 The reader does not save the passage between sessions. Preferences, named color schemes, pronunciation entries, and optionally imported voices use browser storage when available. Keep the same browser profile, file name, and location. Moving the HTML file, using a private window, or clearing site data can make saved settings unavailable. Export your pronunciation dictionary and keep the original voice files as backups.
 
+## Build a personal ChatGPT plugin with Render
+
+The website and offline HTML work independently and use **zero Render hours**. To create your own ChatGPT plugin, build a separate MCP server and adapt the interface for ChatGPT. The HTML download alone is a standalone app.
+
+1. Follow [OpenAI’s MCP server and UI quickstart](https://developers.openai.com/plugins/build/app-quickstart). One possible design uses a tool that passes text to a compact player and a widget that reads it aloud.
+2. Deploy your server to your own [Render web service](https://render.com/docs/web-services). The Free instance type is an option for personal projects and testing.
+3. If your account or workspace allows custom MCP servers, [connect the HTTPS endpoint in ChatGPT](https://developers.openai.com/plugins/deploy/connect-chatgpt). Use the server’s MCP path, typically `/mcp`, and configure authentication.
+
+[Render’s free tier](https://render.com/docs/free) includes **750 free instance hours per workspace per calendar month** shared by all Free web services in that workspace. A service spins down after 15 minutes without incoming traffic and stops using hours until it wakes up. If the workspace uses all 750 hours, its free services pause until the next month. Bandwidth and build minutes have separate limits.
+
 ## License
 
 The original ANDW TTS code and documentation are licensed under the [MIT License](LICENSE). You may use, modify, distribute and sell this software. Keep the copyright and permission notices with copies or substantial portions.
@@ -56,5 +66,5 @@ The bundled components have different terms. For example, the [HFC Female model 
 The SHA-256 checksum for this build of `ANDW-TTS.html` is
 
 ```text
-bfef001c455546dac0126516981110b8f53f5b5f408b4ab5b6eabbd021929349
+23d36e898c26c4452f4896b9d75b0ffea450a415811cbfeb8e41f7d05c37bd86
 ```
