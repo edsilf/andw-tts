@@ -1,0 +1,54 @@
+# ANDW TTS
+
+**American National Data Wiki · Text to Speech**
+
+[Open ANDW TTS](https://edsilf.github.io/andw-tts/) · [Download the complete offline HTML (395 MiB)](https://github.com/edsilf/andw-tts/releases/latest/download/ANDW-TTS.html)
+
+Listen to an article, a study passage or your own notes. The site loads the selected voice and speech engine on demand. The first time you play a voice, allow time for the download. The eight Piper voices generate speech on your device.
+
+## Use it offline
+
+1. Select **Offline HTML** at the top of the [reader](https://edsilf.github.io/andw-tts/) or download **ANDW-TTS.html** from [Releases](https://github.com/edsilf/andw-tts/releases). The standalone file contains all eight voices and the speech engine. GitHub's source archive contains the web edition.
+2. Save the file in a folder you plan to keep. Open it in Firefox or Chrome and give the voices a few seconds to load.
+3. Choose a voice, copy a passage, and click **Paste / Play**. If your browser asks for clipboard access, choose Paste or use the shortcut shown in the reader.
+
+**Paste / Pause** pauses the reading. Press **Paste / Play** again to continue. To replace a paused reading with a new passage, press **Stop** first.
+
+You can also type or paste directly into the page, open a plain text or Markdown file, or try **Mary summary**. Use **Play** to read what is already on the page.
+
+## Make it yours
+
+| Control | What it does |
+| --- | --- |
+| Original / Cleaned | Switch between the original pronunciation and additional English pronunciation rules. In Cleaned mode, open **Pronunciation** to preview and save your own spellings. |
+| Speed, pitch and volume | Adjust speed from 33% to 300%, pitch from 0% to 200%, and volume from 0% to 100%. Click a percentage to reset it to 100%. |
+| Follow voice | Highlight the spoken passage and keep it in view. Scrolling manually turns following off. Check **Follow voice** to catch up. |
+| Colors ▼ | Click the color square beside **Dark mode**, then the triangle by **Colors**. Choose **Save** and an empty slot to store all six colors and the current mode. Click a saved name under **Save** to rename it. Under **Load**, choose a scheme to apply it or use its trash icon to delete it. |
+
+## Voices and languages
+
+The included voices are Ibrahim, Cori, Kristin, HFC Female, LJ Speech, Southern English Female, Northern English Male, and Amy.
+
+To add a compatible voice, download its `.onnx` model and matching `.onnx.json` settings from the [Piper voice catalog](https://huggingface.co/rhasspy/piper-voices/tree/main). Click **Import voices** and select or drop both files together. Only use models from sources you trust.
+
+The importer supports single-file Piper models up to 256 MiB that use the eSpeak pronunciation engine. For a voice with multiple speakers, choose one from the Speaker menu. Use text in the language of the voice. The reader does not translate text.
+
+## Privacy and storage
+
+The built-in voices and compatible imported models generate audio on your device. Optional online browser voices may send text to their provider. You can leave them disabled.
+
+The reader does not save the passage between sessions. Preferences, named color schemes, pronunciation entries, and optionally imported voices use browser storage when available. Keep the same browser profile, file name, and location. Moving the HTML file, using a private window, or clearing site data can make saved settings unavailable. Export your pronunciation dictionary and keep the original voice files as backups.
+
+## Credits and reuse
+
+Open **Offline voice credits and licenses** in the reader for model cards, attributions, and software notices. The reader uses [Piper voices](https://huggingface.co/rhasspy/piper-voices), [ONNX Runtime Web](https://onnxruntime.ai/), [eSpeak NG](https://github.com/espeak-ng/espeak-ng), and [Phonemizer.js](https://github.com/xenova/phonemizer.js). For the imported-voice engine, see the [Read Aloud build](https://github.com/Read-Aloud/piper-browser-extension/tree/12dd379aba8018727019cc12bc9457ee6b7aafe3/web/dist) and [Piper phonemizer source](https://github.com/Read-Aloud/piper-phonemize/tree/36feefa09a6706b622e5ac44342d6ebe4bbf5cc8). The built-in voices use ONNX Runtime Web 1.17.3 and [Phonemizer.js 1.2.1](https://www.npmjs.com/package/phonemizer/v/1.2.1) with an adapted worker export. The voice weights use half precision for large arrays to reduce file size.
+
+The bundled components have different terms. For example, the [HFC Female model card](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/hfc_female/medium/MODEL_CARD) lists a noncommercial, share-alike dataset license. Review the relevant terms before redistributing the bundle or using it commercially.
+
+## Check the download
+
+The SHA-256 checksum for this build of `ANDW-TTS.html` is
+
+```text
+23642676a6d5dfcf6993fb4998dc6446e908223daaead29428d835255269420f
+```
