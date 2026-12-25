@@ -78,3 +78,5 @@ The [December 19, 2026 offline edition](https://github.com/edsilf/andw-tts/relea
 ```text
 23d36e898c26c4452f4896b9d75b0ffea450a415811cbfeb8e41f7d05c37bd86
 ```
+
+**Disclaimer:** For informational, educational, research purposes only. Do your own research. Provided as-is, no warranty, the author accepts no responsibility for any losses, damages, injury caused.
