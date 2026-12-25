@@ -4,7 +4,15 @@
 
 [Open ANDW TTS](https://edsilf.github.io/andw-tts/) · [Download the complete offline HTML (395 MiB)](https://github.com/edsilf/andw-tts/releases/latest/download/ANDW-TTS.html)
 
-Listen to an article, a study passage or your own notes. The site loads the selected voice and speech engine on demand. The first time you play a voice, allow time for the download. The eight Piper voices generate speech on your device.
+Listen to an article, a study passage or your own notes. The eight Piper voices generate speech on your device. Copy some text and press **Paste / Play** to start reading.
+
+## Faster playback
+
+The web reader starts preparing the selected built-in voice when you open the page. Allow time for the first download (about 44 MB for most voices or 70 MB for LJ Speech). To wait until you press Play, open **How to use** and turn off **Prepare the selected voice before I press Play**. Early loading also waits on connections the browser identifies as 2G or in data-saving mode.
+
+When browser storage allows, the reader keeps verified copies of the voice and engine files for later visits. It checks the files before using them. Clearing site data, private browsing or storage limits can cause another download. The voice cache contains no pasted text or generated speech.
+
+During Piper playback, the reader prepares up to eight upcoming passages, aiming for about 18 seconds of speech at your current speed. On slower devices or at high speeds, you may still hear a pause.
 
 ## Use it offline
 
@@ -63,7 +71,9 @@ The bundled components have different terms. For example, the [HFC Female model 
 
 ## Check the download
 
-The SHA-256 checksum for this build of `ANDW-TTS.html` is
+Compare the SHA-256 checksum of `ANDW-TTS.html` with the one on the [release page](https://github.com/edsilf/andw-tts/releases/latest) for your download.
+
+The [December 19, 2026 offline edition](https://github.com/edsilf/andw-tts/releases/tag/offline-2026-12-19-mit) has this SHA-256 checksum.
 
 ```text
 23d36e898c26c4452f4896b9d75b0ffea450a415811cbfeb8e41f7d05c37bd86

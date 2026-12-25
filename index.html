@@ -442,7 +442,9 @@ body[data-dark] section input[type=range]{--handle-edge:var(--panel-ink)}
 </article>
 <div class="sub">
 <details><summary>How to use</summary>
-<p>Press Play to load your chosen Piper voice and its speech engine. The first download can take a moment. Your text stays in the browser with these voices. For all eight voices without an internet connection, select <b>Offline HTML</b> above. Open the downloaded file in a desktop browser.</p>
+<label><input id="earlyVoice" type="checkbox" checked> Prepare the selected voice before I press Play</label>
+<p>The first download is about 44 MB for most voices or 70 MB for LJ Speech. The reader keeps verified voice files in this browser when storage allows. Turn off early loading to wait until you press Play. Text and generated speech stay on this device with Piper.</p>
+<p>While you listen, the reader prepares upcoming passages. For all eight voices without an internet connection, use <b>Offline HTML</b> above and open the downloaded file in a desktop browser.</p>
 <p>Copy the text you want to hear, choose a voice and press <b>Paste / Play</b>. The reader fills the page and starts speaking. If your browser asks, choose Paste or use the shortcut on screen.</p>
 <p>Press <b>Paste / Pause</b> to pause, then <b>Paste / Play</b> to continue. To start with a new copy while paused, press Stop first. To read text you’ve typed or pasted into the page yourself, use <b>Play</b> in the player.</p>
 <p>Open a plain text or Markdown file, or try the Gospel of Mary summary. Click a sentence to start there. Pause and resume keep your place with Piper. Stop rewinds. Speed ranges from 33% to 300%. Pitch goes from 0% to 200%, with 100% as the voice’s natural pitch. For offline voices, the two ends lower or raise the voice one octave. Click any percentage to return it to 100%. A voice change or an adjustment to a browser voice restarts the current passage.</p>
@@ -1668,6 +1670,7 @@ const normalizeSpeech = (() => {
 })();
 
 // Spans always refer to the original, editable passage.
+const clauseEnds=new Set();
 function newSplit(text){
  const spans=[];
  const safe=text.replace(/\b(?:Mr|Ms|Mrs|Rev|Dr|Prof|St|Gov|Sen|Rep|No|Mt|Mk|Jn|Gen|Exod|Lev|Num|Deut|Josh|Judg|Sam|Kgs|Chr|Chron|Ps|Psa|Prov|Eccl|Isa|Jer|Lam|Ezek|Dan|Hos|Obad|Mic|Nah|Hab|Zeph|Hag|Zech|Mal|Matt|Rom|Cor|Gal|Eph|Phil|Col|Thess|Tim|Phlm|Heb|Jas|Pet|Fed|Civ|vs?|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\.(?=\s+\S)|\b(?:[A-Za-z]\.){2,}|\b[A-Z]\.(?=\s*[A-Z0-9])|(?<=\d)\.(?=\d)|(?<=[a-zA-Z])\.(?=[a-zA-Z])/g,m=>m.replaceAll('.','·'));
@@ -1676,7 +1679,17 @@ function newSplit(text){
   while(end>start&&/\s/.test(text[end-1]))end--;
   while(start<end){
    let cut=end;
-   if(end-start>195){
+   // Prefer an early, natural clause after a short heading or at startup.
+   // A clause boundary must not acquire an extra sentence pause.
+   const prior=spans.at(-1);
+   if(Object.hasOwn(config,voice.value)&&end-start>110&&(!prior||prior[1]-prior[0]<36)){
+    const clause=safe.slice(start,start+105).match(/^.{32,92}?(?:[,;:]| [—–])(?=\s)/u);
+    if(clause&&end-start-clause[0].length>=32){
+     cut=start+clause[0].length;
+     clauseEnds.add(cut)
+    }
+   }
+   if(cut===end&&end-start>195){
     const s=safe.slice(start,start+170),min=68;
     let best=0;
     for(const m of s.matchAll(/[,;:]\s+|\s+[—–]\s+|\s+(?=and |but |which |who |while |because |that |where )/gi)){
@@ -1768,7 +1781,7 @@ function planSpeech(raw,name,dictionary=[],customOnly=false){
 }
 
 const config={"hfc": ["en-us", 22050, 0.5, 0.333], "lj": ["en", 22050, 0.667, 0.333], "southern": ["en-gb-x-rp", 16000, 0.667, 0.8], "northern": ["en-gb-x-rp", 22050, 0.5, 0.333], "amy": ["en-us", 22050, 0.5, 0.333], "ibrahim": ["en-us", 22050, 0.5, 0.333], "cori": ["en", 22050, 0.667, 0.8], "kristin": ["en", 22050, 0.667, 0.8]}, layouts={"ibrahim":[63221984,[[416245,49152],[53,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[10666,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[10642,73728],[28,384],[39,344064],[30,256],[577,524288],[317,131072],[188,16384],[603,49152],[603,49152],[603,81920],[603,81920],[603,114688],[603,114688],[344,12288],[344,12288],[344,20480],[344,20480],[344,28672],[344,28672],[214,3072],[214,3072],[216,5120],[216,5120],[216,7168],[216,7168],[974,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[460,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[460,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[460,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[2108,576],[866,576],[866,576],[869,36864],[869,36864],[869,36864],[10605,5568],[1805,576],[866,576],[866,576],[869,36864],[869,36864],[869,36864],[10605,5568],[1805,576],[866,576],[866,576],[869,36864],[869,36864],[869,36864],[10605,5568],[180,36864],[826,36864],[837,576],[850,576],[850,576],[853,36864],[853,36864],[853,36864],[10495,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864]]],"cori":[63531379,[[913368,49152],[53,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[10666,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[10642,73728],[28,384],[39,344064],[30,256],[577,524288],[317,131072],[188,16384],[603,49152],[603,49152],[603,81920],[603,81920],[603,114688],[603,114688],[344,12288],[344,12288],[344,20480],[344,20480],[344,28672],[344,28672],[214,3072],[214,3072],[216,5120],[216,5120],[216,7168],[216,7168],[974,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[460,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[460,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[460,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[2108,576],[866,576],[866,576],[869,36864],[869,36864],[869,36864],[10605,5568],[1805,576],[866,576],[866,576],[869,36864],[869,36864],[869,36864],[10605,5568],[1805,576],[866,576],[866,576],[869,36864],[869,36864],[869,36864],[10605,5568],[180,36864],[826,36864],[837,576],[850,576],[850,576],[853,36864],[853,36864],[853,36864],[10529,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864]]],"kristin":[63531379,[[913368,49152],[53,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[10666,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[10642,73728],[28,384],[39,344064],[30,256],[577,524288],[317,131072],[188,16384],[603,49152],[603,49152],[603,81920],[603,81920],[603,114688],[603,114688],[344,12288],[344,12288],[344,20480],[344,20480],[344,28672],[344,28672],[214,3072],[214,3072],[216,5120],[216,5120],[216,7168],[216,7168],[974,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[460,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[460,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[460,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[2108,576],[866,576],[866,576],[869,36864],[869,36864],[869,36864],[10605,5568],[1805,576],[866,576],[866,576],[869,36864],[869,36864],[869,36864],[10605,5568],[1805,576],[866,576],[866,576],[869,36864],[869,36864],[869,36864],[10605,5568],[180,36864],[826,36864],[837,576],[850,576],[850,576],[853,36864],[853,36864],[853,36864],[10529,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864]]],"hfc":[63221984,[[416245,49152],[53,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[10666,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[10642,73728],[28,384],[39,344064],[30,256],[577,524288],[317,131072],[188,16384],[603,49152],[603,49152],[603,81920],[603,81920],[603,114688],[603,114688],[344,12288],[344,12288],[344,20480],[344,20480],[344,28672],[344,28672],[214,3072],[214,3072],[216,5120],[216,5120],[216,7168],[216,7168],[974,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[460,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[460,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[460,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[2108,576],[866,576],[866,576],[869,36864],[869,36864],[869,36864],[10605,5568],[1805,576],[866,576],[866,576],[869,36864],[869,36864],[869,36864],[10605,5568],[1805,576],[866,576],[866,576],[869,36864],[869,36864],[869,36864],[10605,5568],[180,36864],[826,36864],[837,576],[850,576],[850,576],[853,36864],[853,36864],[853,36864],[10495,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864]]],"lj":[114199011,[[918127,49152],[53,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[10666,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[10642,73728],[28,384],[41,688128],[30,512],[27,256],[38,2097152],[577,524288],[317,32768],[188,8192],[42,256],[51,196608],[42,256],[51,196608],[42,256],[51,196608],[42,256],[51,196608],[42,256],[51,196608],[42,256],[51,196608],[42,256],[51,458752],[42,256],[51,458752],[42,256],[51,458752],[42,256],[51,458752],[42,256],[51,458752],[42,256],[51,458752],[42,256],[53,720896],[42,256],[53,720896],[42,256],[53,720896],[42,256],[53,720896],[42,256],[53,720896],[42,256],[53,720896],[605,49152],[605,49152],[605,49152],[605,49152],[605,49152],[605,49152],[605,114688],[605,114688],[605,114688],[605,114688],[605,114688],[605,114688],[605,180224],[605,180224],[605,180224],[605,180224],[605,180224],[605,180224],[346,12288],[346,12288],[346,12288],[346,12288],[346,12288],[346,12288],[346,28672],[346,28672],[346,28672],[346,28672],[346,28672],[346,28672],[346,45056],[346,45056],[346,45056],[346,45056],[346,45056],[346,45056],[216,3072],[216,3072],[216,3072],[216,3072],[216,3072],[216,3072],[220,7168],[220,7168],[220,7168],[220,7168],[220,7168],[220,7168],[220,11264],[220,11264],[220,11264],[220,11264],[220,11264],[220,11264],[974,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[460,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[460,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[460,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[2108,576],[866,576],[866,576],[869,36864],[869,36864],[869,36864],[10605,5568],[1805,576],[866,576],[866,576],[869,36864],[869,36864],[869,36864],[10605,5568],[1805,576],[866,576],[866,576],[869,36864],[869,36864],[869,36864],[10605,5568],[180,36864],[826,36864],[837,576],[850,576],[850,576],[853,36864],[853,36864],[853,36864],[10529,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864]]],"southern":[63104526,[[439250,24960],[53,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[10666,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[10642,73728],[28,384],[39,344064],[30,256],[577,524288],[317,131072],[188,16384],[603,49152],[603,49152],[603,81920],[603,81920],[603,114688],[603,114688],[344,12288],[344,12288],[344,20480],[344,20480],[344,28672],[344,28672],[214,3072],[214,3072],[216,5120],[216,5120],[216,7168],[216,7168],[974,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[460,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[460,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[460,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[2108,576],[866,576],[866,576],[869,36864],[869,36864],[869,36864],[10605,5568],[1805,576],[866,576],[866,576],[869,36864],[869,36864],[869,36864],[10605,5568],[1805,576],[866,576],[866,576],[869,36864],[869,36864],[869,36864],[10605,5568],[180,36864],[826,36864],[837,576],[850,576],[850,576],[853,36864],[853,36864],[853,36864],[10495,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864]]],"northern":[63221984,[[416245,49152],[53,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[10666,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[10642,73728],[28,384],[39,344064],[30,256],[577,524288],[317,131072],[188,16384],[603,49152],[603,49152],[603,81920],[603,81920],[603,114688],[603,114688],[344,12288],[344,12288],[344,20480],[344,20480],[344,28672],[344,28672],[214,3072],[214,3072],[216,5120],[216,5120],[216,7168],[216,7168],[974,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[460,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[460,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[460,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[2108,576],[866,576],[866,576],[869,36864],[869,36864],[869,36864],[10605,5568],[1805,576],[866,576],[866,576],[869,36864],[869,36864],[869,36864],[10605,5568],[1805,576],[866,576],[866,576],[869,36864],[869,36864],[869,36864],[10605,5568],[180,36864],[826,36864],[837,576],[850,576],[850,576],[853,36864],[853,36864],[853,36864],[10495,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864]]],"amy":[63221984,[[416245,49152],[53,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[873,864],[53,864],[61,36864],[881,36864],[881,36864],[881,36864],[10666,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[879,442368],[51,768],[60,442368],[10642,73728],[28,384],[39,344064],[30,256],[577,524288],[317,131072],[188,16384],[603,49152],[603,49152],[603,81920],[603,81920],[603,114688],[603,114688],[344,12288],[344,12288],[344,20480],[344,20480],[344,28672],[344,28672],[214,3072],[214,3072],[216,5120],[216,5120],[216,7168],[216,7168],[974,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[460,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[460,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[460,18432],[848,384],[46,384],[46,384],[46,384],[52,384],[52,384],[52,384],[863,18432],[2108,576],[866,576],[866,576],[869,36864],[869,36864],[869,36864],[10605,5568],[1805,576],[866,576],[866,576],[869,36864],[869,36864],[869,36864],[10605,5568],[1805,576],[866,576],[866,576],[869,36864],[869,36864],[869,36864],[10605,5568],[180,36864],[826,36864],[837,576],[850,576],[850,576],[853,36864],[853,36864],[853,36864],[10495,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,73728],[35,368640],[35,36864]]]},available=new Set(),pending=new Map();
-let text='',parts=[],i=0,mode='idle',stamp=0,request=0,armed=false,ctx,gain,source,worker,loaded,utter,device=new Map(),nextPCM=null,held=null,started=0,elapsed=0,engineURL;
+let text='',parts=[],i=0,mode='idle',stamp=0,request=0,armed=false,ctx,gain,source,worker,loaded,utter,device=new Map(),held=null,started=0,elapsed=0,engineURL;
 const imported=new Map(),pendingFiles=new Map(),workerURLs=new Map();
 let busy=false,dbOpening, userChoice=false,restoreKey='',editions={},speakers={};
 try{const p=JSON.parse(localStorage.getItem('andw-library-3')||'{}');editions=p.editions||{};speakers=p.speakers||{}}catch{}
@@ -1801,7 +1814,7 @@ function syncModes(){
 function selectChange(){
  const start=parts[i]?.[0]||0,continueReading=playing()&&!previewing;
  hide();halt();pref.voice=null;userChoice=true;syncModes();split();
- const k=parts.findIndex(p=>p[1]>start);i=k<0?0:k;save();storeModes();
+ const k=parts.findIndex(p=>p[1]>start);i=k<0?0:k;save();storeModes();scheduleWarmup();
  if(continueReading)begin();else update()
 }
 for(const kind of ['original','cleaned'])$(kind).onclick=()=>{
@@ -1850,7 +1863,7 @@ function renderList(){
    try{
     if(rec.kept)await persist('delete',key);
     if(voice.value===key){halt();voice.value='ibrahim';selectChange()}
-    if(loaded===key){worker?.terminate();worker=null;loaded=null}
+    if(loaded===key)disposeVoice()
     imported.delete(key);delete speakers[key];storeModes();renderList();notifyImport('Removed '+title+'.')
    }catch{notifyImport('Could not remove the saved copy. Please try again.')}
   };
@@ -1866,7 +1879,7 @@ async function restoreImports(){
    imported.set(item.key,{...item,kept:true})
   }
   renderList();
-  if(!userChoice&&imported.has(restoreKey)&&!playing()&&!text){voice.value=restoreKey;pref.voice=null;syncModes()}
+  if(!userChoice&&imported.has(restoreKey)&&!playing()&&!text){voice.value=restoreKey;pref.voice=null;syncModes();scheduleWarmup();update()}
  }catch{$('remember').checked=false;$('remember').disabled=true;notifyImport('Browser storage unavailable. Added voices will last for this session.')}
 }
 function parseConfig(data,filename){
@@ -2344,7 +2357,7 @@ function update(msg){
  $('action').textContent=running?'Pause':mode==='paused'?'Resume':'Play';
  $('playIcon').setAttribute('d',running?'M6 5h4v14H6ZM15 5h4v14h-4Z':'M6 4l13 8-13 8Z');
  $('play').disabled=!n||previewing;$('back').disabled=!i;$('next').disabled=i+1>=n;$('stop').disabled=!clipboardBusy&&!previewing&&!n&&$('notice').hidden;
- $('status').textContent=msg||({reading:'Reading · '+vname(),preparing:'Preparing '+vname()+'…',paused:'Paused',done:'Finished',idle:'Ready to read'})[mode];
+ $('status').textContent=msg||((mode==='idle'||mode==='preparing')&&loadLabel())||({reading:'Reading · '+vname(),preparing:'Preparing '+vname()+'…',paused:'Paused',done:'Finished',idle:'Ready to read'})[mode];
  $('count').textContent=n?'Passage '+(mode==='done'?n:i+1)+' of '+n:'';
  $('progress').value=mode==='done'?1:n?i/n:0
 }
@@ -2442,7 +2455,7 @@ try{
 redraw();
 
 function split(){
- clearMarks();expectedTop=book.scrollTop;
+ clauseEnds.clear();clearMarks();expectedTop=book.scrollTop;
  if(originalMode()){
  text=book.value;parts=[];let m;
  const pattern=/[^.!?…。！？\n]+(?:[.!?…。！？]+[”’"»)]*)?/gu;
@@ -2571,55 +2584,136 @@ new ResizeObserver(()=>{
 
 function halt(){
  cancelFollow();
- previewing=false;preview=null;$('listen').textContent='▶ Preview';stamp++;mode='idle';nextPCM=held=currentAudio=null;elapsed=0;
+ previewing=false;preview=null;$('listen').textContent='▶ Preview';stamp++;mode='idle';resetQueue();held=currentAudio=null;elapsed=0;
  if(source){source.onended=null;source.stop();source.disconnect();source=null}
  if(utter){utter=null;ss.cancel()}
  worker?.postMessage({id:stamp})
 }
 function fail(reason){
- console.warn(String(reason));halt();worker?.terminate();worker=null;loaded=null;
+ console.warn(String(reason));halt();disposeVoice();
  update('Playback stopped');if(reason?.message===retryText){hint(retryText);return}if(imported.has(voice.value)){hint('Check the selected voice and text language. '+String(reason).slice(0,130));return}hint('Could not play this passage. Try another voice or reopen the downloaded HTML in a desktop browser.')
 }
 // Each part is served by this site. Speech synthesis runs inside this browser.
 const fileIndex={"old":[{"file":"old-1-d87caa106c.bin","sha":"d87caa106c47aa7ef93dc681e5973802d485470027bbf7e0388af8377e2afe5f","size":1471758}],"custom":[{"file":"custom-1-7041a46c33.bin","sha":"7041a46c334f0d554231410a056614b3df2cba7a1af97615bfceeb774c553f01","size":269022}],"pwasm":[{"file":"pwasm-1-c73da235ae.bin","sha":"c73da235aeb92c2812b482e4d2347ff584975c16446d7144789bb9699347ee90","size":637089}],"langs":[{"file":"langs-1-04ddb29151.bin","sha":"04ddb29151e58cd3fa13d32aff101e2a8a5b5d341857f99a9f507002ccfb002d","size":8378761}],"dict-ar":[{"file":"dict-ar-1-5fd52e556d.bin","sha":"5fd52e556ddebfb825399e11bf4876902c78a5f05034670d3631d7de2413f2f9","size":293541}],"dict-lb":[{"file":"dict-lb-1-812465b1c8.bin","sha":"812465b1c83114e62b8a4a2eac5f25886e056c20bc66ba135b28556f5b1902b3","size":421523}],"dict-ru":[{"file":"dict-ru-1-1bf9c68858.bin","sha":"1bf9c688587921ebf28bad6706c3880f03ea4620372f3d7e0273349d87eb4707","size":4801967}],"engine":[{"file":"engine-1-3ccaba85cf.bin","sha":"3ccaba85cfbdc565bdc55448baffb940d9a76e14b4c7fb1d90a300b545a8bb06","size":1472913}],"wasm":[{"file":"wasm-1-6783fcd664.bin","sha":"6783fcd6647ce1b426a527c31412a9c40894552faa609e9c931b3239a3438071","size":10551547}],"ibrahim":[{"file":"ibrahim-1-6948bdad14.bin","sha":"6948bdad149d0f1f8163320535acfc03be73e89d1352e7af712388f709bdb4eb","size":15990064},{"file":"ibrahim-2-ea5e6456ff.bin","sha":"ea5e6456ff6b200ba9853d637a011f6898ee06d84a4966fa4f466391f35446c8","size":15990064}],"cori":[{"file":"cori-1-9c444aa09c.bin","sha":"9c444aa09c18dbd085119bc59845c21cc39136f59cecba63b02630b5210151c5","size":16144761},{"file":"cori-2-8536f2002f.bin","sha":"8536f2002f042a23be2b707405ba9e80040c3e57d64013bbdbc400caa90aa907","size":16144762}],"kristin":[{"file":"kristin-1-199ba9a91a.bin","sha":"199ba9a91ab6c52232a0c9440011726284cbba47d4bb7a8cfb9e7abcf1588a90","size":16144761},{"file":"kristin-2-5fd9c98236.bin","sha":"5fd9c98236392df6f2b8d1d73cb04c681d58904aed47a177d04e55d81af738ae","size":16144762}],"hfc":[{"file":"hfc-1-5d4f0831f8.bin","sha":"5d4f0831f813ade7eac64075e392dc4158d3969bd115f4f6195c9654a88102f3","size":15990064},{"file":"hfc-2-951585e2db.bin","sha":"951585e2db8074d5ab20675c463101492a7cee5e5029787d2868c2fd2cfc1200","size":15990064}],"lj":[{"file":"lj-1-de49422f14.bin","sha":"de49422f1439ae17e2c303b21cc9605f0bfe0269fe0cc3bed9dd595104b0ef81","size":14408408},{"file":"lj-2-77298a7d32.bin","sha":"77298a7d32bb1e1e29de95c74927b654b83013ec6644aa1dcf29c76aa93d1d4e","size":14408409},{"file":"lj-3-d879b69f5e.bin","sha":"d879b69f5e79ca5f9db5d8168b02ad446a529699efb8d5a8d280b42fb952320a","size":14408409},{"file":"lj-4-5b1c526e0a.bin","sha":"5b1c526e0adfaca6e879db3e6051e954321fa2c9100fa5eafd1c8b6b6fe77936","size":14408409}],"southern":[{"file":"southern-1-ebb830f58d.bin","sha":"ebb830f58dbf4f394a02980a6824ee6d7b50c8475b2ff5629b266929b3dac2f7","size":15955527},{"file":"southern-2-0edb8924c2.bin","sha":"0edb8924c22f64d82d96cc00e76ae6acbfdde316a7e7e34ff7842429bdc58ad9","size":15955527}],"northern":[{"file":"northern-1-943062368b.bin","sha":"943062368be54d0ea8087b115c31770774bf36c5c6d3e26338872cf5aa1b290e","size":15990064},{"file":"northern-2-f458e5ad63.bin","sha":"f458e5ad6336c02935486a5aad05ec492b5738434281523e9630ec22ebd22e21","size":15990064}],"amy":[{"file":"amy-1-0f4867e3d2.bin","sha":"0f4867e3d20aed6128bf04034a3fe8bbeccff454ad55879c708674b5a1a0ffb4","size":15990064},{"file":"amy-2-34ccad765b.bin","sha":"34ccad765b7cf1182c1bcbb0b3fbd5a988d2c74eabc59925ddbe4830972cd5cc","size":15990064}]};
 const pendingAssets=new Map(),runtimeBytes=new Map();
 const retryText='Voice download failed. Check your connection and press Play again, or use the full offline HTML.';
-async function getPart(piece){
- const response=await fetch('./'+piece.file,{credentials:'omit'});
+// Keep only public, content-addressed, verified files. No reading text or audio goes into this cache.
+let cachePromise;
+function assetCache(){
+ if(!cachePromise)cachePromise=Promise.resolve().then(()=>caches.open('andw-tts-assets-v1')).catch(()=>null);
+ return cachePromise
+}
+async function validPart(bytes,piece){
+ if(bytes.length!==piece.size)return false;
+ const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+ return Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('')===piece.sha
+}
+const received=new Map();
+function progressFor(piece,size){
+ received.set(piece.file,size);
+ const job=loading;
+ if(!job||job.key!==voiceKey()||!job.files.length)return;
+ const n=job.files.reduce((s,f)=>s+(received.get(f.file)||0),0);
+ const percent=Math.min(100,Math.floor(100*n/job.total));
+ if(percent===job.percent)return;
+ job.percent=percent;
+ if(!clipboardBusy&&(mode==='idle'||mode==='preparing')){
+  $('status').textContent=loadLabel()
+ }
+}
+function loadLabel(){
+ if(!loading||loading.key!==voiceKey())return '';
+ return loading.percent>=100?'Starting '+vname()+'…':'Loading '+vname()+(loading.percent>0?' · '+loading.percent+'%':'…')
+}
+async function getPart(piece,signal){
+ const url=new URL(piece.file,location.href).href;
+ const cache=await assetCache();
+ let reload=false;
+ if(cache){
+  try{
+   const hit=await cache.match(url);
+   if(hit){
+    const bytes=new Uint8Array(await hit.arrayBuffer());
+    if(await validPart(bytes,piece)){
+     if(!signal?.aborted)progressFor(piece,piece.size);
+     return bytes
+    }
+    reload=true;await cache.delete(url)
+   }
+  }catch{/* A denied or evicted cache must not block the reader. */}
+ }
+ if(signal?.aborted)throw Error(retryText);
+ const response=await fetch(url,{signal,credentials:'omit',cache:reload?'reload':'default'});
  if(!response.ok)throw Error(retryText);
- const bytes=new Uint8Array(await response.arrayBuffer());
- if(bytes.length!==piece.size)throw Error(retryText);
- const sum=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
- if(sum!==piece.sha)throw Error(retryText);
+ let bytes;
+ if(response.body?.getReader){
+  const reader=response.body.getReader();bytes=new Uint8Array(piece.size);
+  let offset=0;
+  for(;;){
+   const {done,value}=await reader.read();if(done)break;
+   if(offset+value.length>piece.size){await reader.cancel();throw Error(retryText)}
+   bytes.set(value,offset);offset+=value.length;
+   if(!signal?.aborted)progressFor(piece,offset)
+  }
+  if(offset!==piece.size)throw Error(retryText)
+ }else bytes=new Uint8Array(await response.arrayBuffer());
+ if(signal?.aborted||!await validPart(bytes,piece))throw Error(retryText);
+ progressFor(piece,bytes.length);
+ // Response copies its body before the model buffer is transferred to the worker.
+ if(cache)try{cache.put(url,new Response(bytes)).catch(()=>{})}catch{}
  return bytes
 }
-function loadAsset(key){
+function loadAsset(key,signal){
  if(runtimeBytes.has(key))return Promise.resolve(runtimeBytes.get(key));
- if(!pendingAssets.has(key)){
-  const pieces=fileIndex[key];
-  const flight=Promise.all(pieces.map(getPart)).then(chunks=>{
-   const result=chunks.length===1?chunks[0]:new Uint8Array(chunks.reduce((sum,c)=>sum+c.length,0));
-   if(chunks.length!==1){let at=0;for(const chunk of chunks){result.set(chunk,at);at+=chunk.length}}
-   // Retain the shared runtimes. Each voice stays with its active worker.
-   if(!Object.hasOwn(config,key))runtimeBytes.set(key,result);
-   return result
-  }).catch(()=>{throw Error(retryText)}).finally(()=>pendingAssets.delete(key));
-  pendingAssets.set(key,flight)
- }
- return pendingAssets.get(key)
+ const shared=!Object.hasOwn(config,key);
+ if(shared&&pendingAssets.has(key))return pendingAssets.get(key);
+ const pieces=fileIndex[key];
+ for(const p of pieces)received.delete(p.file);
+ const flight=Promise.all(pieces.map(p=>getPart(p,signal))).then(chunks=>{
+  const result=chunks.length===1?chunks[0]:new Uint8Array(chunks.reduce((sum,c)=>sum+c.length,0));
+  if(chunks.length!==1){let at=0;for(const chunk of chunks){result.set(chunk,at);at+=chunk.length}}
+  if(shared)runtimeBytes.set(key,result);
+  return result
+ }).catch(()=>{throw Error(retryText)}).finally(()=>{if(shared)pendingAssets.delete(key)});
+ if(shared)pendingAssets.set(key,flight);
+ return flight
 }
 function getbytes(key){return runtimeBytes.get(key).slice()}
 async function prepareImported(item){
  const code=item.cfg.locale;
- await Promise.all(['custom','langs','wasm','pwasm',...(['ar','ru','lb'].includes(code)?['dict-'+code]:[])].map(loadAsset))
+ await Promise.all(['custom','langs','wasm','pwasm',...(['ar','ru','lb'].includes(code)?['dict-'+code]:[])].map(key=>loadAsset(key)))
+}
+// Keep one inference in flight. Refill after every result, even while the current
+// passage plays. Bound storage by playback time, number of passages and PCM bytes.
+const ahead=new Map();
+let inFlight=-1;
+function resetQueue(){ahead.clear();inFlight=-1}
+function fillAhead(g){
+ if(g!==stamp||previewing||!worker||!currentAudio||inFlight!==-1||mode==='done'||mode==='idle')return;
+ let seconds=0,bytes=0;
+ for(const d of ahead.values()){
+  if(d.error)return;
+  seconds+=d.pcm.length/currentAudio.raw.sr;bytes+=d.pcm.byteLength
+ }
+ const n=i+1+ahead.size;
+ if(n>=parts.length||ahead.size>=8||bytes>=12*1024*1024||seconds>=18*requestedRate())return;
+ inFlight=n;
+ sendPart(n,g)
+}
+function acceptPCM(d){
+ if(d.id!==stamp||d.index!==inFlight)return;
+ inFlight=-1;
+ if(d.index===i)playPCM(d,d.id);
+ else if(d.index>i){ahead.set(d.index,d);fillAhead(d.id)}
 }
 function done(g){
- if(g===stamp&&previewing)return endPreview();
  if(g!==stamp)return;
- if(i+1===parts.length){mode='done';i=0;held=nextPCM=null;elapsed=0;update();return}
+ if(previewing)return endPreview();
+ if(i+1===parts.length){mode='done';i=0;held=null;resetQueue();elapsed=0;update();return}
  i++;elapsed=0;highlight();
  if(isPiper()){
-  if(nextPCM){const d=nextPCM;nextPCM=null;playPCM(d,g)}
+  const d=ahead.get(i);
+  if(d){ahead.delete(i);playPCM(d,g)}
   else{mode='preparing';update()}
  }else speakNative(g)
 }
@@ -2723,42 +2817,91 @@ function retune(){
 function playPCM(d,g){
  if(d.error)return fail(d.error);
  const sr=imported.get(voice.value)?.cfg.rate??config[voice.value][1];
- const tail=previewing||originalMode()||i+1===parts.length?0:imported.has(voice.value)?150:+$('pauseLength').value;
+ const tail=previewing||originalMode()||i+1===parts.length||clauseEnds.has(parts[i][1])?0:imported.has(voice.value)?150:+$('pauseLength').value;
  const paragraph=tail&&text.slice(parts[i][1],parts[i+1][0]).includes('\n')?1.55:1;
  currentAudio=tunedAudio({pcm:d.pcm,sr,tail:tail*paragraph/1000});
  if(mode==='paused')held=currentAudio.buffer;else playBuffer(currentAudio.buffer,g);
- if(!previewing&&i+1<parts.length)sendPart(i+1,g)
+ fillAhead(g)
 }
 
+// Preparation belongs to the selected voice, while speech belongs to a particular
+// reading. A Paste / Play during warmup joins the same preparation.
+let loading=null,warmTimer;
+function voiceKey(){
+ const kind=selectedKind();
+ return kind==='custom'?voice.value:kind+'-'+voice.value
+}
+function discardLoad(){
+ if(loading){loading.controller.abort();loading=null}
+}
+function disposeVoice(){
+ discardLoad();worker?.terminate();worker=null;loaded=null
+}
+function scheduleWarmup(){
+ clearTimeout(warmTimer);
+ if(!isPiper()||(loading&&loading.key!==voiceKey())||(loaded&&loaded!==voiceKey()))disposeVoice();
+ if(!Object.hasOwn(config,voice.value)||document.hidden||!$('earlyVoice').checked)return;
+ const net=navigator.connection;
+ if(net?.saveData||['slow-2g','2g'].includes(net?.effectiveType))return;
+ warmTimer=setTimeout(()=>{
+  if(document.hidden||!Object.hasOwn(config,voice.value)||mode!=='idle'||clipboardBusy||previewing)return;
+  const key=voiceKey();
+  ensureVoice().catch(()=>{
+   if($('earlyVoice').checked&&!worker&&!loading&&key===voiceKey()&&mode==='idle'&&!clipboardBusy)update('Press Play to retry')
+  })
+ },500)
+}
+function ensureVoice(){
+ const name=voice.value,kind=selectedKind(),key=voiceKey(),rec=imported.get(name);
+ if(worker&&loaded===key)return Promise.resolve();
+ if(loading?.key===key)return loading.promise;
+ disposeVoice();
+ const files=rec?[]:[name,'wasm',kind].flatMap(k=>fileIndex[k]);
+ const job=loading={key,controller:new AbortController(),files,percent:-1,total:files.reduce((s,p)=>s+p.size,0)};
+ if(!clipboardBusy&&(mode==='idle'||mode==='preparing'))update();
+ job.promise=(async()=>{
+  try{
+   let buf,voiceData;
+   if(rec){await prepareImported(rec);buf=await rec.blob.arrayBuffer()}
+   else [voiceData]=await Promise.all([loadAsset(name,job.controller.signal),loadAsset('wasm'),loadAsset(kind)]);
+   if(loading!==job||voiceKey()!==key)return;
+   const w=worker=new Worker(workerURL(kind));loaded=key;
+   w.onerror=e=>{if(worker===w)fail(e.message)};
+   w.onmessage=({data:d})=>{
+    if(worker!==w)return;
+    if(d.problem){fail(d.problem);return}
+    if(d.ready)return;
+    try{acceptPCM(d)}catch(e){fail(e)}
+   };
+   if(rec)bootImported(w,rec,buf,false);
+   else{
+    const wasm=getbytes('wasm');
+    w.postMessage({model:voiceData,wasm,layout:layouts[name]},[voiceData.buffer,wasm.buffer])
+   }
+  }catch(error){
+   if(loading===job)disposeVoice();
+   throw error
+  }finally{
+   if(loading===job){
+    loading=null;
+    if(!clipboardBusy&&(mode==='idle'||mode==='preparing'))update()
+   }
+  }
+ })();
+ return job.promise
+}
 async function piper(g){
- const name=voice.value;
- if(!imported.has(name)&&!available.has(name)){
+ if(!imported.has(voice.value)&&!available.has(voice.value)){
+  const name=voice.value;
   await new Promise(resolve=>{pending.get(name)?.();pending.set(name,resolve)});
   if(g!==stamp)return
  }
- const kind=selectedKind(),key=kind==='custom'?name:kind+'-'+name;
- if(!worker||loaded!==key){
-  const rec=imported.get(name);
-  if(mode==='preparing')update('Loading '+vname()+'…');
-  const buf=rec?await prepareImported(rec).then(()=>rec.blob.arrayBuffer()):null;
-  const voiceData=rec?null:(await Promise.all([loadAsset(name),loadAsset('wasm'),loadAsset(kind)]))[0];
-  if(g!==stamp)return;
-  worker?.terminate();loaded=key;
-  const w=worker=new Worker(workerURL(kind));
-  w.onerror=e=>{if(worker===w)fail(e.message)};
-  w.onmessage=({data:d})=>{
-   if(w!==worker)return;
-   if(d.problem){fail(d.problem);return}
-   if(gInvalid(d.id))return;
-   try{if(d.index===i)playPCM(d,d.id);else if(d.index===i+1)nextPCM=d}catch(e){fail(e)}
-  };
-  if(rec)bootImported(w,rec,buf,false);else{
-  const model=voiceData,wasm=getbytes('wasm');
-  w.postMessage({model,wasm,layout:layouts[name]},[model.buffer,wasm.buffer])}
- }
+ const key=voiceKey();
+ await ensureVoice();
+ if(g!==stamp||!worker||loaded!==key)return;
+ inFlight=i;
  sendPart(i,g)
 }
-function gInvalid(id){return id!==stamp}
 function speakNative(g){
  const [a,b]=parts[i];utter=new SpeechSynthesisUtterance(text.slice(a,b));
  utter.voice=device.get(voice.value);utter.lang=utter.voice.lang;utter.rate=requestedRate();utter.pitch=Number(pitch.value)/100;utter.volume=vol.value/100;
@@ -2832,7 +2975,15 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.val
  try{const value=await f.text();if(token===request)replace(value,f.name)}catch{hint('Could not open this file. Try a plain text or Markdown file.')}};
 voice.onchange=selectChange;
 $('remote').onchange=()=>{const last=voice.value;options();if(last!==voice.value){halt();selectChange()}};
-window.onpagehide=()=>{hide();halt();worker?.terminate();worker=null;loaded=null;update()};
-Object.keys(config).forEach(ready);split();update();syncModes();restoreImports();
+window.onpagehide=()=>{hide();clearTimeout(warmTimer);halt();disposeVoice();update()};
+window.addEventListener('pageshow',e=>{if(e.persisted)scheduleWarmup()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!worker&&!loading)scheduleWarmup()});
+try{$('earlyVoice').checked=localStorage.getItem('andw-preload')!=='off'}catch{}
+$('earlyVoice').onchange=()=>{
+ try{localStorage.setItem('andw-preload',$('earlyVoice').checked?'on':'off')}catch{}
+ if(!$('earlyVoice').checked&&mode==='idle'){discardLoad();update()}
+ scheduleWarmup()
+};
+Object.keys(config).forEach(ready);split();update();syncModes();restoreImports();scheduleWarmup();
 </script>
 </body></html>
